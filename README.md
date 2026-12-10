@@ -10,6 +10,13 @@
 
 Provide the physics engine for minecraft entities
 
+## About this fork
+
+A fork of [PrismarineJS/prismarine-physics](https://github.com/PrismarineJS/prismarine-physics) 1.11.1, made for [this Mineflayer fork](https://github.com/HYPExMon5ter/mineflayer).
+
+ * Java 26.2, 26.3 and 26.4. In 26.4, leaving a liquid needs a jump, and brittle ice is slippery.
+ * On 1.21 and newer, soul sand and honey slow the player again, and trapdoors above ladders can be climbed. Both had stopped at 1.20.
+
 ## Usage
 
 ```js
