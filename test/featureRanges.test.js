@@ -6,7 +6,7 @@ const { Physics, PlayerState } = require('../')
 // Block speed factors and ladder trapdoors are unchanged in the latest releases
 // (Entity.getBlockSpeedFactor, LivingEntity.trapdoorUsableAsLadder in 26.3).
 describe('features of current releases', () => {
-  for (const version of ['1.16.5', '1.20.4', '1.21.11', '26.3']) {
+  for (const version of ['1.16.5', '1.20.4', '1.21.11', '26.3', '26.4']) {
     const registry = require('minecraft-data')(version)
     const Block = require('prismarine-block')(registry)
 
@@ -31,10 +31,12 @@ describe('features of current releases', () => {
       return bot.entity
     }
 
+    const block = name => Block.fromStateId(registry.blocksByName[name].defaultState, 0)
+    const walk = floor => simulate(
+      pos => block(pos.y < 60 ? floor : 'air'),
+      new Vec3(0.5, 60, 0.5), { forward: true }, 40).position.z
+
     it(`slows walking on soul sand on ${version}`, () => {
-      const walk = floor => simulate(
-        pos => Block.fromStateId(registry.blocksByName[pos.y < 60 ? floor : 'air'].defaultState, 0),
-        new Vec3(0.5, 60, 0.5), { forward: true }, 40).position.z
       const onStone = Math.abs(walk('stone'))
       const onSoulSand = Math.abs(walk('soul_sand'))
       assert.ok(onSoulSand < onStone * 0.6, `soul sand ${onSoulSand} vs stone ${onStone}`)
@@ -60,5 +62,29 @@ describe('features of current releases', () => {
       const falling = simulate(pos => (pos.x === 0 && pos.z === 0 && pos.y === 60) ? air : blockAt(pos), start(), {}, 5, false)
       assert.ok(falling.position.y > 61 && falling.position.y < 61.3, `falling ${falling.position}`)
     })
+
+    for (const liquid of ['water', 'lava']) {
+      it(`hops out of ${liquid} against a ledge on ${version}`, () => {
+        // Floating in a one block deep pool, pressed against the stone ledge on its -z side.
+        const press = controls => simulate(
+          pos => block(pos.y < 59 || (pos.y === 59 && pos.z < 0) ? 'stone' : pos.y === 59 ? liquid : 'air'),
+          new Vec3(0.5, 59.3, 0.3), { forward: true, ...controls }, 1, false)
+        const walking = press({})
+        assert.strictEqual(walking.isCollidedHorizontally, true)
+        assert.strictEqual(walking.velocity.y === 0.3, version !== '26.4', `vertical velocity ${walking.velocity.y}`)
+        const jumping = press({ jump: true })
+        assert.strictEqual(jumping.isCollidedHorizontally, true)
+        assert.strictEqual(jumping.velocity.y, 0.3)
+      })
+    }
+
+    if (version === '26.4') {
+      it('slides on brittle ice like on packed ice, but not on packed ice bricks, on 26.4', () => {
+        assert.notStrictEqual(walk('packed_ice'), walk('stone'))
+        assert.strictEqual(walk('brittle_ice'), walk('packed_ice'))
+        assert.strictEqual(walk('packed_ice_bricks'), walk('stone'))
+        assert.strictEqual(walk('chiseled_packed_ice'), walk('stone'))
+      })
+    }
   }
 })

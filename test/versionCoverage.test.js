@@ -4,7 +4,7 @@ const { Vec3 } = require('vec3')
 const { Physics, PlayerState } = require('../')
 
 describe('version coverage', () => {
-  for (const version of ['1.8.8', '1.13.2', '1.21.11', '26.1', '26.2', '26.3']) {
+  for (const version of ['1.8.8', '1.13.2', '1.21.11', '26.1', '26.2', '26.3', '26.4']) {
     it(`lands on a solid floor with finite state on ${version}`, () => {
       const registry = require('minecraft-data')(version)
       const Block = require('prismarine-block')(registry)

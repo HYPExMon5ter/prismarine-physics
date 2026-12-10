@@ -41,6 +41,9 @@ function Physics (mcData, world) {
   if (blocksByName.blue_ice) { // 1.13+
     blockSlipperiness[blocksByName.blue_ice.id] = 0.989
   }
+  if (blocksByName.brittle_ice) { // 26.4+
+    blockSlipperiness[blocksByName.brittle_ice.id] = 0.98
+  }
 
   // Block ids
   const soulsandId = blocksByName.soul_sand.id
@@ -464,6 +467,7 @@ function Physics (mcData, world) {
   const climbableTrapdoorFeature = supportFeature('climbableTrapdoor')
   const sprintSurvivesMinorCollision = supportFeature('sprintSurvivesMinorCollision')
   const sneakStopsSprinting = supportFeature('sneakStopsSprinting')
+  const outOfLiquidNeedsJump = supportFeature('outOfLiquidNeedsJump')
   function isOnLadder (world, pos) {
     const block = world.getBlock(pos)
     if (!block) { return false }
@@ -592,7 +596,8 @@ function Physics (mcData, world) {
         vel.z *= horizontalInertia
       }
 
-      if (entity.isCollidedHorizontally && doesNotCollide(world, pos.offset(vel.x, vel.y + 0.6 - pos.y + lastY, vel.z))) {
+      if (entity.isCollidedHorizontally && (!outOfLiquidNeedsJump || entity.control.jump) &&
+          doesNotCollide(world, pos.offset(vel.x, vel.y + 0.6 - pos.y + lastY, vel.z))) {
         vel.y = physics.outOfLiquidImpulse // jump out of liquid
       }
     } else if (entity.elytraFlying) {

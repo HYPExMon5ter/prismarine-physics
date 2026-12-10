@@ -48,5 +48,10 @@
     "name": "sprintSurvivesMinorCollision",
     "description": "A horizontal collision within 8 degrees of the wanted direction (LocalPlayer.isHorizontalCollisionMinor) does not stop sprinting",
     "versions": ["1.18", "latest"]
+  },
+  {
+    "name": "outOfLiquidNeedsJump",
+    "description": "LivingEntity.jumpOutOfFluid only lifts an entity that is jumping or swimming; before 26.4 any horizontal collision in a liquid did",
+    "versions": ["26.4", "latest"]
   }
 ]
